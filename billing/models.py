@@ -1,0 +1,105 @@
+from django.db import models
+from django.conf import settings
+from django.core.validators import MinValueValidator
+from decimal import Decimal
+
+# Create your models here.
+
+class Client(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL,
+                             on_delete=models.PROTECT, related_name="client")
+    name = models.CharField(max_length=100)
+    email = models.EmailField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["email", "user"],
+                                               name= "unique_email_per_user" )
+                    ]
+class Invoice(models.Model):
+    STATUS_TYPE = [
+        ("draft", "Draft"),
+        ("sent", "Sent"),
+        ("paid", "Paid"),
+        ("overdue", "Overdue")
+        ]
+    user = models.ForeignKey(
+            settings.AUTH_USER_MODEL,
+            on_delete=models.PROTECT,
+            related_name="invoices"
+        )
+    client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name= "invoices")
+    invoice_number = models.CharField(max_length=20, unique=True)
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_TYPE,
+        default="draft"
+        )
+    currency = models.CharField(
+        max_length=3,
+        choices=[("USD", "USD"), ("EUR", "EUR"), ("NGN", "NGN")]
+    )
+    due_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def total_amount(self):
+        return sum(item.line_total for item in self.line_items.all())
+
+    class Meta:
+            constraints = [models.UniqueConstraint(fields=["invoice_number", "client"],
+                                                   name= "unique_invoice_per_client" )
+                        ]
+
+class LineItem(models.Model):
+    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name="line_items")
+    description = models.CharField(max_length=100, blank=True)
+    quantity = models.IntegerField(validators=[MinValueValidator(1)])
+    unit_price = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))]
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    @property
+    def line_total(self):
+        return self.quantity * self.unit_price
+
+class Payment(models.Model):
+    PAYMENT_STATUS_TYPE = [
+        ("pending", "Pending"),
+        ("succeeded", "Succeeded"),
+        ("failed", "Failed"),
+        ("refunded", "Refunded"),
+    ]
+
+    invoice = models.ForeignKey(
+        Invoice,
+        on_delete=models.PROTECT,
+        related_name="payments"
+    )
+    user = models.ForeignKey(settings.AUTH_USER_MODEL,
+                                   on_delete=models.PROTECT, related_name="payments")
+    stripe_payment_id = models.CharField(max_length=255, unique=True)
+    amount = models.DecimalField(
+    max_digits=12,
+    decimal_places=2,
+    validators=[MinValueValidator(Decimal("0.01"))]
+)
+    currency = models.CharField(max_length=3)
+    status = models.CharField(
+            max_length=10,
+            choices=PAYMENT_STATUS_TYPE,
+            default="pending"
+        )
+    webhook_payload = models.JSONField(null=True, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+    fields=["stripe_payment_id", "user"],
+    name="unique_stripe_payment_per_user"
+)]
