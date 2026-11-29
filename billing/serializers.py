@@ -38,7 +38,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
                   "status", "currency", "due_date", "total_amount",
                   "line_items", "created_at", "updated_at"
                   ]
-        read_only_fields = ["id", "client", "total_amount", "created_at", "updated_at"]
+        read_only_fields = ["id", "client", "status", "total_amount", "created_at", "updated_at"]
 
 
     def validate_client_id(self, value):
@@ -50,8 +50,8 @@ class InvoiceSerializer(serializers.ModelSerializer):
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
-        fields = ["id", "invoice", "stripe_payment_id", "amount",
+        fields = ["id", "invoice", "paystack_reference", "amount",
                   "currency", "status", "paid_at", "webhook_payload",
                   "created_at", "updated_at"
                   ]
-        read_only_fields = ["id", "invoice", "stripe_payment_id", "paid_at", "webhook_payload", "created_at", "updated_at"]
+        read_only_fields = ["id", "invoice", "paystack_reference", "paid_at", "webhook_payload", "created_at", "updated_at"]

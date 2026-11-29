@@ -23,7 +23,7 @@ class InvoiceAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display= ["id","invoice","stripe_payment_id", "status","amount", "created_at", "currency"]
+    list_display= ["id","invoice","paystack_reference", "status","amount", "created_at", "currency"]
     list_filter = ["status","paid_at", "created_at"]
-    search_fields = ["stripe_payment_id"]
+    search_fields = ["paystack_reference"]
 

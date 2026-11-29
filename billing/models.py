@@ -81,7 +81,7 @@ class Payment(models.Model):
     )
     user = models.ForeignKey(settings.AUTH_USER_MODEL,
                                    on_delete=models.PROTECT, related_name="payments")
-    stripe_payment_id = models.CharField(max_length=255, unique=True)
+    paystack_reference = models.CharField(max_length=255, unique=True)
     amount = models.DecimalField(
     max_digits=12,
     decimal_places=2,
@@ -100,6 +100,6 @@ class Payment(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(
-    fields=["stripe_payment_id", "user"],
-    name="unique_stripe_payment_per_user"
-)]
+        fields=["paystack_reference", "user"],
+        name="unique_paystack_reference_per_user"
+    )]
