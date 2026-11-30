@@ -17,7 +17,7 @@ class LineItemAdmin(admin.ModelAdmin):
 
 @admin.register(Invoice)
 class InvoiceAdmin(admin.ModelAdmin):
-    list_display= ["id","client","invoice_number", "total_amount", "created_at"]
+    list_display= ["id","client","invoice_number", "status","total_amount", "created_at"]
     list_filter = ["created_at"]
     search_fields = ["invoice_number"]
 

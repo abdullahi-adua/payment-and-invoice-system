@@ -7,6 +7,13 @@ class ClientSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "email", "created_at"]
         read_only_fields = ["id","created_at"]
 
+
+    def validate_email(self, value):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            if Client.objects.filter(user=request.user, email=value).exists():
+                raise serializers.ValidationError("You already have a client with this email address.")
+        return value
 class LineItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = LineItem
@@ -38,7 +45,8 @@ class InvoiceSerializer(serializers.ModelSerializer):
                   "status", "currency", "due_date", "total_amount",
                   "line_items", "created_at", "updated_at"
                   ]
-        read_only_fields = ["id", "client", "status", "total_amount", "created_at", "updated_at"]
+        read_only_fields = ["id", "client", "status", "total_amount",
+                            "created_at", "updated_at","invoice_number"]
 
 
     def validate_client_id(self, value):

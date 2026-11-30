@@ -3,6 +3,7 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 from decimal import Decimal
 
+import uuid
 # Create your models here.
 
 class Client(models.Model):
@@ -11,6 +12,9 @@ class Client(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField(max_length=100)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.name} - {self.user.username}"
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["email", "user"],
@@ -29,7 +33,7 @@ class Invoice(models.Model):
             related_name="invoices"
         )
     client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name= "invoices")
-    invoice_number = models.CharField(max_length=20, unique=True)
+    invoice_number = models.CharField(max_length=20, unique=True, blank=True)
     status = models.CharField(
         max_length=10,
         choices=STATUS_TYPE,
@@ -37,16 +41,25 @@ class Invoice(models.Model):
         )
     currency = models.CharField(
         max_length=3,
-        choices=[("USD", "USD"), ("EUR", "EUR"), ("NGN", "NGN")]
+        choices=[("NGN", "NGN")]
     )
     due_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def save(self, *args, **kwargs):
+        if not self.invoice_number:
+            # Generate a unique invoice number
+            self.invoice_number = f"INV-{uuid.uuid4().hex[:8].upper()}"
+        super().save(*args, **kwargs)
+
+
     @property
     def total_amount(self):
         return sum(item.line_total for item in self.line_items.all())
 
+    def __str__(self):
+        return f"Invoice {self.invoice_number} - {self.client.name}"
     class Meta:
             constraints = [models.UniqueConstraint(fields=["invoice_number", "client"],
                                                    name= "unique_invoice_per_client" )

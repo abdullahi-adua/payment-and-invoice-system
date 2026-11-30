@@ -8,3 +8,4 @@ staticfiles/
 .vscode/
 .DS_Store
 Thumbs.db
+test_webhook.py
