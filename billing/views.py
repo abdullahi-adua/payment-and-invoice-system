@@ -19,6 +19,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.utils import timezone
 
+from .tasks import generate_pdf_and_send_email
+
 
 # Create your views here.
 
@@ -173,6 +175,7 @@ class PaystackWebhookView(APIView):
                 
                 invoice.status = 'paid'
                 invoice.save()
+                generate_pdf_and_send_email.delay(invoice.id)
                 
                 return Response({"detail": "Payment processed"}, status=status.HTTP_200_OK)
 
