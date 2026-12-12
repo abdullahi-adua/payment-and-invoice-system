@@ -42,7 +42,7 @@ class LineItemViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         invoice = serializer.validated_data.get("invoice")
-
+        
         if invoice.user != self.request.user:
             raise PermissionDenied("You cannot add items to an invoice you do not own.")
 

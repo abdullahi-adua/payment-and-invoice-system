@@ -15,10 +15,14 @@ class ClientSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError("You already have a client with this email address.")
         return value
 class LineItemSerializer(serializers.ModelSerializer):
+    invoice = serializers.PrimaryKeyRelatedField(
+        queryset=Invoice.objects.all(),
+        required=False
+    )
     class Meta:
         model = LineItem
-        fields = ["id", "description", "quantity", "unit_price", "line_total", "created_at"]
-        read_only_fields = ["id","created_at"]
+        fields = ["id","invoice", "description", "quantity", "unit_price", "line_total", "created_at"]
+        read_only_fields = ["id","created_at", "line_total"]
 
 class InvoiceSerializer(serializers.ModelSerializer):
     client = ClientSerializer(read_only=True)
