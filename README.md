@@ -4,7 +4,9 @@ A Django REST Framework API for managing clients, creating invoices with line it
 
 ## Live Demo
 
-*Coming soon — deployment in progress.*
+## Live Demo
+
+**[Explore the Live API on Swagger](https://payment-and-invoice-system.onrender.com/api/docs/)**
 
 ## Features
 
