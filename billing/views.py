@@ -93,12 +93,11 @@ class PayInvoiceView(APIView):
         }
 
         amount_in_subunit = int(invoice.total_amount * 100)
-
         data = {
             "email": invoice.client.email,
             "amount": amount_in_subunit,
             "reference": f"INV_{invoice.invoice_number}_{invoice.user.id}",
-            "callback_url": "http://127.0.0.1:8000/api/invoice/"
+            "callback_url": f"{os.getenv('SITE_URL', 'http://127.0.0.1:8000')}/api/invoice/"
         }
 
         try:
